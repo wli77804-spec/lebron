@@ -6,9 +6,9 @@
 /////
 
 // These are out of 127
-const int DRIVE_SPEED = 110;
+const int DRIVE_SPEED = 90;
 const int TURN_SPEED = 90;
-const int SWING_SPEED = 110;
+const int SWING_SPEED = 90;
 
 ///
 // Constants
@@ -377,7 +377,7 @@ void measure_offsets() {
 // Make your own autonomous functions here!
 // . . .
 
-void my_auton() {
+void one_auton() {
   doinker.set(true);
   dr4b.move(127);
   pros::delay(1000);
@@ -397,4 +397,100 @@ void my_auton() {
 
   doinker.set(false);
 
- }
+}
+
+
+void two_auton(){
+  doinker.set(true);
+  dr4b.move(90); 
+  pros::delay(1000);
+  dr4b.move(-90);
+
+  chassis.pid_drive_set(24_in, DRIVE_SPEED, true);
+  chassis.pid_wait();
+
+  chassis.pid_turn_set(-90_deg, TURN_SPEED);
+  chassis.pid_wait();
+
+  dr4b.move(90);
+  chassis.pid_drive_set(24_in, DRIVE_SPEED, true);
+  dr4b.move(-90);
+  doinker.set(false);  
+
+}
+
+
+void three_auton() {
+  doinker.set(true);
+  dr4b.move(90); 
+  pros::delay(1000);
+  dr4b.move(-90);
+
+  chassis.pid_drive_set(24_in, DRIVE_SPEED, true);
+  chassis.pid_wait();
+
+  chassis.pid_turn_set(-90_deg, TURN_SPEED);
+  chassis.pid_wait();
+
+  dr4b.move(90);
+  chassis.pid_drive_set(24_in, DRIVE_SPEED, true);
+  dr4b.move(-90);
+  doinker.set(false);  
+
+  chassis.pid_turn_set(135_deg, TURN_SPEED, true);
+  chassis.pid_wait();
+
+  chassis.pid_drive_set(30_in, DRIVE_SPEED, true);
+  chassis.pid_wait();
+  doinker.set(true);
+
+  dr4b.move(90);
+  pros::delay(1000);
+
+  chassis.pid_turn_set(90_deg, TURN_SPEED, true);
+  chassis.pid_wait();
+
+  chassis.pid_drive_set(30_in, DRIVE_SPEED, true);
+  chassis.pid_wait();
+  dr4b.move(-90);
+  doinker.set(false);
+
+
+}
+
+void four_auton(){
+  
+  doinker.set(true);
+  dr4b.move(90); 
+  pros::delay(1000);
+  dr4b.move(-90);
+
+  chassis.pid_drive_set(24_in, DRIVE_SPEED, true);
+  chassis.pid_wait();
+
+  chassis.pid_turn_set(90_deg, TURN_SPEED);
+  chassis.pid_wait();
+
+  dr4b.move(90);
+  chassis.pid_drive_set(24_in, DRIVE_SPEED, true);
+  dr4b.move(-90);
+  doinker.set(false);  
+
+  chassis.pid_turn_set(-135_deg, TURN_SPEED, true);
+  chassis.pid_wait();
+
+  chassis.pid_drive_set(30_in, DRIVE_SPEED, true);
+  chassis.pid_wait();
+  doinker.set(true);
+
+  dr4b.move(90);
+  pros::delay(1000);
+
+  chassis.pid_turn_set(-90_deg, TURN_SPEED, true);
+  chassis.pid_wait();
+
+  chassis.pid_drive_set(30_in, DRIVE_SPEED, true);
+  chassis.pid_wait();
+  dr4b.move(-90);
+  doinker.set(false);
+}

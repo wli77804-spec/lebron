@@ -30,13 +30,17 @@ ez::Drive chassis(
  * to keep execution time for this mode under a few seconds.
  */
 int selected_auton = 0;
-const int AUTON_COUNT = 4;
+const int AUTON_COUNT = 8;
 
 const char *auton_names[AUTON_COUNT] = {
-    "My Auton",
-    "Drive",
-    "Turn",
-    "Combo"
+    "My Auton 1",
+    "My Auton 2",
+    "My Auton 3",
+    "My Auton 4",
+    "Drive Example",
+    "Turn Example",
+    "Swing Example",
+    "Motion Chaining"
 };
 
 void update_auton_selection() {
@@ -87,6 +91,12 @@ void initialize() {
   // Controller-based auton selector is active.
   // The brain selector is left disabled so the controller buttons control which auton runs.
 
+  // Set the lift motor to hold position when released
+  dr4b.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+
+  // Make sure the pneumatic piston starts closed before driver control
+  doinker.set(false);
+
   // Initialize chassis and auton selector
   chassis.initialize();
   ez::as::initialize();
@@ -134,19 +144,31 @@ void autonomous() {
   chassis.drive_brake_set(MOTOR_BRAKE_HOLD);  // Set motors to hold.  This helps autonomous consistency
   switch (selected_auton) {
     case 0:
-      my_auton();
+      one_auton();
       break;
     case 1:
-      drive_example();
+      two_auton();
       break;
     case 2:
-      turn_example();
+      three_auton();
       break;
     case 3:
-      drive_and_turn();
+      four_auton();
+      break;
+    case 4:
+      drive_example();
+      break;
+    case 5:
+      turn_example();
+      break;
+    case 6:
+      swing_example();
+      break;
+    case 7:
+      motion_chaining();
       break;
     default:
-      my_auton();
+      one_auton();
       break;
   }
   /*
@@ -299,10 +321,14 @@ void opcontrol() {
     } else if (master.get_digital(DIGITAL_L2)) {
       dr4b.move(-127);
     } else {
-    dr4b.move(0);
+      dr4b.move(0);  // HOLD mode makes it resist falling when released
     }
 
-    doinker.button_toggle(master.get_digital(DIGITAL_R1));
+    if (master.get_digital_new_press(DIGITAL_R1)) {
+      doinker.set(true);
+      pros::delay(200);
+      doinker.set(false);
+    }
 
     pros::delay(ez::util::DELAY_TIME);  // This is used for timer calculations!  Keep this ez::util::DELAY_TIME
   }
