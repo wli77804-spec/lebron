@@ -300,7 +300,7 @@ void opcontrol() {
   master.print(1, 1, "Hi");
   pros::delay(50);
 
-  while (true) {
+  while(true) {
     // Gives you some extras to make EZ-Template ezier
     ez_template_extras();
     update_auton_selection();
@@ -317,18 +317,14 @@ void opcontrol() {
     // . . .
     //dr4b control
     if (master.get_digital(DIGITAL_L1)) {
-      dr4b.move(127);
+      dr4b.move(80);
     } else if (master.get_digital(DIGITAL_L2)) {
-      dr4b.move(-127);
+      dr4b.move(-80);
     } else {
-      dr4b.move(0);  // HOLD mode makes it resist falling when released
+      dr4b.move(5);
     }
 
-    if (master.get_digital_new_press(DIGITAL_R1)) {
-      doinker.set(true);
-      pros::delay(200);
-      doinker.set(false);
-    }
+    doinker.button_toggle(master.get_digital(DIGITAL_R1));
 
     pros::delay(ez::util::DELAY_TIME);  // This is used for timer calculations!  Keep this ez::util::DELAY_TIME
   }
