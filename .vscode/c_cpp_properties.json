@@ -1,0 +1,26 @@
+{
+  "configurations": [
+    {
+      "name": "PROS",
+      "includePath": [
+        "${workspaceFolder}/EZ-Template-Example-Project/include/**",
+        "${workspaceFolder}/EZ-Template-Example-Project/src/**",
+        "${workspaceFolder}/EZ-Template-Example-Project/**"
+      ],
+      "defines": [
+        "_DEBUG",
+        "UNICODE",
+        "_UNICODE"
+      ],
+      "cppStandard": "gnu++17",
+      "intelliSenseMode": "windows-gcc-x64",
+      "browse": {
+        "path": [
+          "${workspaceFolder}/EZ-Template-Example-Project/include",
+          "${workspaceFolder}/EZ-Template-Example-Project/src"
+        ]
+      }
+    }
+  ],
+  "version": 4
+}

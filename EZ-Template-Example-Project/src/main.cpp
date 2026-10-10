@@ -1,331 +1,333 @@
-#include "main.h"
+  #include "main.h"
 
-/////
-// For installation, upgrading, documentations, and tutorials, check out our website!
-// https://ez-robotics.github.io/EZ-Template/
-/////
+  /////
+  // For installation, upgrading, documentations, and tutorials, check out our website!
+  // https://ez-robotics.github.io/EZ-Template/
+  /////
 
-// Chassis constructor
-ez::Drive chassis(
-    // These are your drive motors, the first motor is used for sensing!
-    {-1, -2, -3},     // Left Chassis Ports (negative port will reverse it!)
-    {4, 5, 6},  // Right Chassis Ports (negative port will reverse it!)
+  // Chassis constructor
+  ez::Drive chassis(
+      // These are your drive motors, the first motor is used for sensing!
+      {-1, -2, -3},     // Left Chassis Ports (negative port will reverse it!)
+      {4, 5, 6},  // Right Chassis Ports (negative port will reverse it!)
 
-    7,      // IMU Port
-    3.25,  // Wheel Diameter (Remember, 4" wheels without screw holes are actually 4.125!)
-    450);   // Wheel RPM = cartridge * (motor gear / wheel gear)
+      7,      // IMU Port
+      3.25,  // Wheel Diameter (Remember, 4" wheels without screw holes are actually 4.125!)
+      450);   // Wheel RPM = cartridge * (motor gear / wheel gear)
 
-// Uncomment the trackers you're using here!
-// - `8` and `9` are smart ports (making these negative will reverse the sensor)
-//  - you should get positive values on the encoders going FORWARD and RIGHT
-// - `2.75` is the wheel diameter
-// - `4.0` is the distance from the center of the wheel to the center of the robot
-// ez::tracking_wheel horiz_tracker(8, 2.75, 4.0);  // This tracking wheel is perpendicular to the drive wheels
-// ez::tracking_wheel vert_tracker(9, 2.75, 4.0);   // This tracking wheel is parallel to the drive wheels
+  // Uncomment the trackers you're using here!
+  // - `8` and `9` are smart ports (making these negative will reverse the sensor)
+  //  - you should get positive values on the encoders going FORWARD and RIGHT
+  // - `2.75` is the wheel diameter
+  // - `4.0` is the distance from the center of the wheel to the center of the robot
+  // ez::tracking_wheel horiz_tracker(8, 2.75, 4.0);  // This tracking wheel is perpendicular to the drive wheels
+  // ez::tracking_wheel vert_tracker(9, 2.75, 4.0);   // This tracking wheel is parallel to the drive wheels
 
-/**
- * Runs initialization code. This occurs as soon as the program is started.
- *
- * All other competition modes are blocked by initialize; it is recommended
- * to keep execution time for this mode under a few seconds.
- */
-int selected_auton = 0;
-const int AUTON_COUNT = 8;
+  /**
+   * Runs initialization code. This occurs as soon as the program is started.
+   *
+   * All other competition modes are blocked by initialize; it is recommended
+   * to keep execution time for this mode under a few seconds.
+   */
+  int selected_auton = 0;
+  bool auton_confirmed = true;
+    const int AUTON_COUNT = 4;
 
-const char *auton_names[AUTON_COUNT] = {
-    "My Auton 1",
-    "My Auton 2",
-    "My Auton 3",
-    "My Auton 4",
-    "Drive Example",
-    "Turn Example",
-    "Swing Example",
-    "Motion Chaining"
-};
+  const char *auton_names[AUTON_COUNT] = {
+      "one_auton",
+      "two_auton",
+      "three_auton",
+      "four_auton"
+  };
 
-void update_auton_selection() {
-  if (master.get_digital_new_press(DIGITAL_UP)) {
-    selected_auton++;
-    if (selected_auton >= AUTON_COUNT) selected_auton = 0;
+  void update_auton_selection() {
+    if (master.get_digital_new_press(DIGITAL_UP)) {
+      selected_auton++;
+      if (selected_auton >= AUTON_COUNT) selected_auton = 0;
+      auton_confirmed = false;
+    }
+
+    if (master.get_digital_new_press(DIGITAL_DOWN)) {
+      selected_auton--;
+      if (selected_auton < 0) selected_auton = AUTON_COUNT - 1;
+      auton_confirmed = false;
+    }
+
+    if (master.get_digital_new_press(DIGITAL_A)) {
+      auton_confirmed = true;
+    }
+
+    if (auton_confirmed) {
+      master.print(0, 0, "Selected: %s", auton_names[selected_auton]);
+    } else {
+      master.print(0, 0, "Auton: %s", auton_names[selected_auton]);
+    }
+    master.print(1, 0, "Uploaded");
   }
 
-  if (master.get_digital_new_press(DIGITAL_DOWN)) {
-    selected_auton--;
-    if (selected_auton < 0) selected_auton = AUTON_COUNT - 1;
+  void initialize() {
+    // Print our branding over your terminal :D
+    ez::ez_template_print();
+
+    pros::delay(500);  // Stop the user from doing anything while legacy ports configure
+
+    // Look at your horizontal tracking wheel and decide if it's in front of the midline of your robot or behind it
+    //  - change `back` to `front` if the tracking wheel is in front of the midline
+    //  - ignore this if you aren't using a horizontal tracker
+    // chassis.odom_tracker_back_set(&horiz_tracker);
+    // Look at your vertical tracking wheel and decide if it's to the left or right of the center of the robot
+    //  - change `left` to `right` if the tracking wheel is to the right of the centerline
+    //  - ignore this if you aren't using a vertical tracker
+    // chassis.odom_tracker_left_set(&vert_tracker);
+
+    // Configure your chassis controls
+    chassis.opcontrol_curve_buttons_toggle(true);   // Enables modifying the controller curve with buttons on the joysticks
+    chassis.opcontrol_drive_activebrake_set(0.0);   // Sets the active brake kP. We recommend ~2.  0 will disable.
+    chassis.opcontrol_curve_default_set(5.0, 10.0);  // Defaults for curve. If using tank, only the first parameter is used. (Comment this line out if you have an SD card!)
+
+    // Set the drive to your own constants from autons.cpp!
+    default_constants();
+
+    // These are already defaulted to these buttons, but you can change the left/right curve buttons here!
+    // chassis.opcontrol_curve_buttons_left_set(pros::E_CONTROLLER_DIGITAL_LEFT, pros::E_CONTROLLER_DIGITAL_RIGHT);  // If using tank, only the left side is used.
+    // chassis.opcontrol_curve_buttons_right_set(pros::E_CONTROLLER_DIGITAL_Y, pros::E_CONTROLLER_DIGITAL_A);
+
+    // Controller-based auton selector is active.
+    // The brain selector is left disabled so the controller buttons control which auton runs.
+
+    // Set the lift motor to hold position when released
+    dr4b.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+
+    // Make sure the pneumatic piston starts closed before driver control
+    doinker.set(false);
+
+    // Initialize chassis and auton selector
+    chassis.initialize();
+    ez::as::initialize();
+    master.rumble(chassis.drive_imu_calibrated() ? "." : "---");
   }
 
-  if (master.get_digital_new_press(DIGITAL_A)) {
-    // A confirms the auton
+  /**
+   * Runs while the robot is in the disabled state of Field Management System or
+   * the VEX Competition Switch, following either autonomous or opcontrol. When
+   * the robot is enabled, this task will exit.
+   */
+  void disabled() {
+    // . . .
   }
 
-  master.print(0, 0, "%s", auton_names[selected_auton]);
-}
+  /**
+   * Runs after initialize(), and before autonomous when connected to the Field
+   * Management System or the VEX Competition Switch. This is intended for
+   * competition-specific initialization routines, such as an autonomous selector
+   * on the LCD.
+   *
+   * This task will exit when the robot is enabled and autonomous or opcontrol
+   * starts.
+   */
+  void competition_initialize() {
+    // Lock the current auton selection before autonomous starts.
+    while (pros::competition::is_disabled()) {
+      update_auton_selection();
+      pros::delay(20);
+    }
 
-void initialize() {
-  // Print our branding over your terminal :D
-  ez::ez_template_print();
-
-  pros::delay(500);  // Stop the user from doing anything while legacy ports configure
-
-  // Look at your horizontal tracking wheel and decide if it's in front of the midline of your robot or behind it
-  //  - change `back` to `front` if the tracking wheel is in front of the midline
-  //  - ignore this if you aren't using a horizontal tracker
-  // chassis.odom_tracker_back_set(&horiz_tracker);
-  // Look at your vertical tracking wheel and decide if it's to the left or right of the center of the robot
-  //  - change `left` to `right` if the tracking wheel is to the right of the centerline
-  //  - ignore this if you aren't using a vertical tracker
-  // chassis.odom_tracker_left_set(&vert_tracker);
-
-  // Configure your chassis controls
-  chassis.opcontrol_curve_buttons_toggle(true);   // Enables modifying the controller curve with buttons on the joysticks
-  chassis.opcontrol_drive_activebrake_set(0.0);   // Sets the active brake kP. We recommend ~2.  0 will disable.
-  chassis.opcontrol_curve_default_set(5.0, 10.0);  // Defaults for curve. If using tank, only the first parameter is used. (Comment this line out if you have an SD card!)
-
-  // Set the drive to your own constants from autons.cpp!
-  default_constants();
-
-  // These are already defaulted to these buttons, but you can change the left/right curve buttons here!
-  // chassis.opcontrol_curve_buttons_left_set(pros::E_CONTROLLER_DIGITAL_LEFT, pros::E_CONTROLLER_DIGITAL_RIGHT);  // If using tank, only the left side is used.
-  // chassis.opcontrol_curve_buttons_right_set(pros::E_CONTROLLER_DIGITAL_Y, pros::E_CONTROLLER_DIGITAL_A);
-
-  // Controller-based auton selector is active.
-  // The brain selector is left disabled so the controller buttons control which auton runs.
-
-  // Set the lift motor to hold position when released
-  dr4b.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
-
-  // Make sure the pneumatic piston starts closed before driver control
-  doinker.set(false);
-
-  // Initialize chassis and auton selector
-  chassis.initialize();
-  ez::as::initialize();
-  master.rumble(chassis.drive_imu_calibrated() ? "." : "---");
-}
-
-/**
- * Runs while the robot is in the disabled state of Field Management System or
- * the VEX Competition Switch, following either autonomous or opcontrol. When
- * the robot is enabled, this task will exit.
- */
-void disabled() {
-  // . . .
-}
-
-/**
- * Runs after initialize(), and before autonomous when connected to the Field
- * Management System or the VEX Competition Switch. This is intended for
- * competition-specific initialization routines, such as an autonomous selector
- * on the LCD.
- *
- * This task will exit when the robot is enabled and autonomous or opcontrol
- * starts.
- */
-void competition_initialize() {
-  // . . .
-}
-
-/**
- * Runs the user autonomous code. This function will be started in its own task
- * with the default priority and stack size whenever the robot is enabled via
- * the Field Management System or the VEX Competition Switch in the autonomous
- * mode. Alternatively, this function may be called in initialize or opcontrol
- * for non-competition testing purposes.
- *
- * If the robot is disabled or communications is lost, the autonomous task
- * will be stopped. Re-enabling the robot will restart the task, not re-start it
- * from where it left off.
- */
-void autonomous() {
-  chassis.pid_targets_reset();                // Resets PID targets to 0
-  chassis.drive_imu_reset();                  // Reset gyro position to 0
-  chassis.drive_sensor_reset();               // Reset drive sensors to 0
-  chassis.odom_xyt_set(0_in, 0_in, 0_deg);    // Set the current position, you can start at a specific position with this
-  chassis.drive_brake_set(MOTOR_BRAKE_HOLD);  // Set motors to hold.  This helps autonomous consistency
-  switch (selected_auton) {
-    case 0:
-      one_auton();
-      break;
-    case 1:
-      two_auton();
-      break;
-    case 2:
-      three_auton();
-      break;
-    case 3:
-      four_auton();
-      break;
-    case 4:
-      drive_example();
-      break;
-    case 5:
-      turn_example();
-      break;
-    case 6:
-      swing_example();
-      break;
-    case 7:
-      motion_chaining();
-      break;
-    default:
-      one_auton();
-      break;
+    // Keep the current controller-selected auton as the active one.
+    selected_auton = selected_auton;
   }
-  /*
-  Odometry and Pure Pursuit are not magic
 
-  It is possible to get perfectly consistent results without tracking wheels,
-  but it is also possible to have extremely inconsistent results without tracking wheels.
-  When you don't use tracking wheels, you need to:
-   - avoid wheel slip
-   - avoid wheelies
-   - avoid throwing momentum around (super harsh turns, like in the example below)
-  You can do cool curved motions, but you have to give your robot the best chance
-  to be consistent
-  */
+  /**
+   * Runs the user autonomous code. This function will be started in its own task
+   * with the default priority and stack size whenever the robot is enabled via
+   * the Field Management System or the VEX Competition Switch in the autonomous
+   * mode. Alternatively, this function may be called in initialize or opcontrol
+   * for non-competition testing purposes.
+   *
+   * If the robot is disabled or communications is lost, the autonomous task
+   * will be stopped. Re-enabling the robot will restart the task, not re-start it
+   * from where it left off.
+   */
+  void autonomous() {
+    chassis.pid_targets_reset();                // Resets PID targets to 0
+    chassis.drive_imu_reset();                  // Reset gyro position to 0
+    chassis.drive_sensor_reset();               // Reset drive sensors to 0
+    chassis.odom_xyt_set(0_in, 0_in, 0_deg);    // Set the current position, you can start at a specific position with this
+    chassis.drive_brake_set(MOTOR_BRAKE_HOLD);  // Set motors to hold.  This helps autonomous consistency
+    switch (selected_auton) {
+      case 0:
+        one_auton();
+        break;
+      case 1:
+        two_auton();
+        break;
+      case 2:
+        three_auton();
+        break;
+      case 3:
+        four_auton();
+        break;
+      default:
+        one_auton();
+        break;
+    }
+    /*
+    Odometry and Pure Pursuit are not magic
 
-  // Controller-based auton selection is handled by the switch above.
-}
+    It is possible to get perfectly consistent results without tracking wheels,
+    but it is also possible to have extremely inconsistent results without tracking wheels.
+    When you don't use tracking wheels, you need to:
+    - avoid wheel slip
+    - avoid wheelies
+    - avoid throwing momentum around (super harsh turns, like in the example below)
+    You can do cool curved motions, but you have to give your robot the best chance
+    to be consistent
+    */
 
-/**
- * Simplifies printing tracker values to the brain screen
- */
-void screen_print_tracker(ez::tracking_wheel *tracker, std::string name, int line) {
-  std::string tracker_value = "", tracker_width = "";
-  // Check if the tracker exists
-  if (tracker != nullptr) {
-    tracker_value = name + " tracker: " + util::to_string_with_precision(tracker->get());             // Make text for the tracker value
-    tracker_width = "  width: " + util::to_string_with_precision(tracker->distance_to_center_get());  // Make text for the distance to center
+    // Controller-based auton selection is handled by the switch above.
   }
-  ez::screen_print(tracker_value + tracker_width, line);  // Print final tracker text
-}
 
-/**
- * Ez screen task
- * Adding new pages here will let you view them during user control or autonomous
- * and will help you debug problems you're having
- */
-void ez_screen_task() {
-  while (true) {
-    // Only run this when not connected to a competition switch
-    if (!pros::competition::is_connected()) {
-      // Blank page for odom debugging
-      if (chassis.odom_enabled() && !chassis.pid_tuner_enabled()) {
-        // If we're on the first blank page...
-        if (ez::as::page_blank_is_on(0)) {
-          // Display X, Y, and Theta
-          ez::screen_print("x: " + util::to_string_with_precision(chassis.odom_x_get()) +
-                               "\ny: " + util::to_string_with_precision(chassis.odom_y_get()) +
-                               "\na: " + util::to_string_with_precision(chassis.odom_theta_get()),
-                           1);  // Don't override the top Page line
+  /**
+   * Simplifies printing tracker values to the brain screen
+   */
+  void screen_print_tracker(ez::tracking_wheel *tracker, std::string name, int line) {
+    std::string tracker_value = "", tracker_width = "";
+    // Check if the tracker exists
+    if (tracker != nullptr) {
+      tracker_value = name + " tracker: " + util::to_string_with_precision(tracker->get());             // Make text for the tracker value
+      tracker_width = "  width: " + util::to_string_with_precision(tracker->distance_to_center_get());  // Make text for the distance to center
+    }
+    ez::screen_print(tracker_value + tracker_width, line);  // Print final tracker text
+  }
 
-          // Display all trackers that are being used
-          screen_print_tracker(chassis.odom_tracker_left, "l", 4);
-          screen_print_tracker(chassis.odom_tracker_right, "r", 5);
-          screen_print_tracker(chassis.odom_tracker_back, "b", 6);
-          screen_print_tracker(chassis.odom_tracker_front, "f", 7);
+  /**
+   * Ez screen task
+   * Adding new pages here will let you view them during user control or autonomous
+   * and will help you debug problems you're having
+   */
+  void ez_screen_task() {
+    while (true) {
+      // Only run this when not connected to a competition switch
+      if (!pros::competition::is_connected()) {
+        // Blank page for odom debugging
+        if (chassis.odom_enabled() && !chassis.pid_tuner_enabled()) {
+          // If we're on the first blank page...
+          if (ez::as::page_blank_is_on(0)) {
+            // Display X, Y, and Theta
+            ez::screen_print("x: " + util::to_string_with_precision(chassis.odom_x_get()) +
+                                "\ny: " + util::to_string_with_precision(chassis.odom_y_get()) +
+                                "\na: " + util::to_string_with_precision(chassis.odom_theta_get()),
+                            1);  // Don't override the top Page line
+
+            // Display all trackers that are being used
+            screen_print_tracker(chassis.odom_tracker_left, "l", 4);
+            screen_print_tracker(chassis.odom_tracker_right, "r", 5);
+            screen_print_tracker(chassis.odom_tracker_back, "b", 6);
+            screen_print_tracker(chassis.odom_tracker_front, "f", 7);
+          }
         }
       }
+
+      // Remove all blank pages when connected to a comp switch
+      else {
+        if (ez::as::page_blank_amount() > 0)
+          ez::as::page_blank_remove_all();
+      }
+
+      pros::delay(ez::util::DELAY_TIME);
+    }
+  }
+  pros::Task ezScreenTask(ez_screen_task);
+
+  /**
+   * Gives you some extras to run in your opcontrol:
+   * - run your autonomous routine in opcontrol by pressing DOWN and B
+   *   - to prevent this from accidentally happening at a competition, this
+   *     is only enabled when you're not connected to competition control.
+   * - gives you a GUI to change your PID values live by pressing X
+   */
+  void ez_template_extras() {
+    // Only run this when not connected to a competition switch
+    if (!pros::competition::is_connected()) {
+      // PID Tuner
+      // - after you find values that you're happy with, you'll have to set them in auton.cpp
+
+      // Enable / Disable PID Tuner
+      //  When enabled:
+      //  * use A and Y to increment / decrement the constants
+      //  * use the arrow keys to navigate the constants
+      if (master.get_digital_new_press(DIGITAL_X))
+        chassis.pid_tuner_toggle();
+
+      // Trigger the selected autonomous routine
+      if (master.get_digital(DIGITAL_B) && master.get_digital(DIGITAL_DOWN)) {
+        pros::motor_brake_mode_e_t preference = chassis.drive_brake_get();
+        autonomous();
+        chassis.drive_brake_set(preference);
+      }
+
+      // Allow PID Tuner to iterate
+      chassis.pid_tuner_iterate();
     }
 
-    // Remove all blank pages when connected to a comp switch
+    // Disable PID Tuner when connected to a comp switch
     else {
-      if (ez::as::page_blank_amount() > 0)
-        ez::as::page_blank_remove_all();
+      if (chassis.pid_tuner_enabled())
+        chassis.pid_tuner_disable();
     }
-
-    pros::delay(ez::util::DELAY_TIME);
   }
-}
-pros::Task ezScreenTask(ez_screen_task);
 
-/**
- * Gives you some extras to run in your opcontrol:
- * - run your autonomous routine in opcontrol by pressing DOWN and B
- *   - to prevent this from accidentally happening at a competition, this
- *     is only enabled when you're not connected to competition control.
- * - gives you a GUI to change your PID values live by pressing X
- */
-void ez_template_extras() {
-  // Only run this when not connected to a competition switch
-  if (!pros::competition::is_connected()) {
-    // PID Tuner
-    // - after you find values that you're happy with, you'll have to set them in auton.cpp
+  /**
+   * Runs the operator control code. This function will be started in its own task
+   * with the default priority and stack size whenever the robot is enabled via
+   * the Field Management System or the VEX Competition Switch in the operator
+   * control mode.
+   *
+   * If no competition control is connected, this function will run immediately
+   * following initialize().
+   *
+   * If the robot is disabled or communications is lost, the
+   * operator control task will be stopped. Re-enabling the robot will restart the
+   * task, not resume it from where it left off.
+   */
+  void opcontrol() {
+    // This is preference to what you like to drive on
+    chassis.drive_brake_set(MOTOR_BRAKE_COAST);
+    constexpr int DRIVER_SPEED_PERCENT = 60;
+    master.clear();
+    pros::delay(50);
 
-    // Enable / Disable PID Tuner
-    //  When enabled:
-    //  * use A and Y to increment / decrement the constants
-    //  * use the arrow keys to navigate the constants
-    if (master.get_digital_new_press(DIGITAL_X))
-      chassis.pid_tuner_toggle();
+    while(true) {
+      // Gives you some extras to make EZ-Template ezier
+      ez_template_extras();
+      update_auton_selection();
+      const int forward = master.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
+      const int turn = master.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X);
+      int left = forward + turn;
+      int right = forward - turn;
+      int max_input = left < 0 ? -left : left;
+      const int right_magnitude = right < 0 ? -right : right;
+      if (right_magnitude > max_input) max_input = right_magnitude;
+      if (max_input > 127) {
+        left = left * 127 / max_input;
+        right = right * 127 / max_input;
+      }
+      chassis.drive_set(left * DRIVER_SPEED_PERCENT / 100,
+                        right * DRIVER_SPEED_PERCENT / 100);
+      
+      // . . .
+      // Put more user control code here!
+      // . . .
+      //dr4b control
+      if (master.get_digital(DIGITAL_L1)) {
+        dr4b.move(80);
+      } else if (master.get_digital(DIGITAL_L2)) {
+        dr4b.move(-80);
+      } else {
+        dr4b.move(15);
+      }
 
-    // Trigger the selected autonomous routine
-    if (master.get_digital(DIGITAL_B) && master.get_digital(DIGITAL_DOWN)) {
-      pros::motor_brake_mode_e_t preference = chassis.drive_brake_get();
-      autonomous();
-      chassis.drive_brake_set(preference);
+      doinker.button_toggle(master.get_digital_new_press(DIGITAL_R1));
+
+      pros::delay(ez::util::DELAY_TIME);  // This is used for timer calculations!  Keep this ez::util::DELAY_TIME
     }
-
-    // Allow PID Tuner to iterate
-    chassis.pid_tuner_iterate();
   }
-
-  // Disable PID Tuner when connected to a comp switch
-  else {
-    if (chassis.pid_tuner_enabled())
-      chassis.pid_tuner_disable();
-  }
-}
-
-/**
- * Runs the operator control code. This function will be started in its own task
- * with the default priority and stack size whenever the robot is enabled via
- * the Field Management System or the VEX Competition Switch in the operator
- * control mode.
- *
- * If no competition control is connected, this function will run immediately
- * following initialize().
- *
- * If the robot is disabled or communications is lost, the
- * operator control task will be stopped. Re-enabling the robot will restart the
- * task, not resume it from where it left off.
- */
-void opcontrol() {
-  // This is preference to what you like to drive on
-  chassis.drive_brake_set(MOTOR_BRAKE_COAST);
-  master.clear();
-  pros::delay(50);
-
-  // Print "Hi" at line 1, column 1
-  master.print(1, 1, "Hi");
-  pros::delay(50);
-
-  while(true) {
-    // Gives you some extras to make EZ-Template ezier
-    ez_template_extras();
-    update_auton_selection();
-    //chassis.opcontrol_tank();
-
-    //chassis.opcontrol_tank();  // Tank control
-    chassis.opcontrol_arcade_standard(ez::SPLIT);   // Standard split arcade
-    //chassis.opcontrol_arcade_standard(ez::SINGLE);  // Standard single arcade
-    // chassis.opcontrol_arcade_flipped(ez::SPLIT);    // Flipped split arcade
-    // chassis.opcontrol_arcade_flipped(ez::SINGLE);   // Flipped single arcade
-    
-    // . . .
-    // Put more user control code here!
-    // . . .
-    //dr4b control
-    if (master.get_digital(DIGITAL_L1)) {
-      dr4b.move(80);
-    } else if (master.get_digital(DIGITAL_L2)) {
-      dr4b.move(-80);
-    } else {
-      dr4b.move(5);
-    }
-
-    doinker.button_toggle(master.get_digital(DIGITAL_R1));
-
-    pros::delay(ez::util::DELAY_TIME);  // This is used for timer calculations!  Keep this ez::util::DELAY_TIME
-  }
-}
