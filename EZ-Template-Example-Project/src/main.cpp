@@ -292,7 +292,7 @@
   void opcontrol() {
     // This is preference to what you like to drive on
     chassis.drive_brake_set(MOTOR_BRAKE_COAST);
-    constexpr int DRIVER_SPEED_PERCENT = 60;
+    constexpr int DRIVER_SPEED_PERCENT = 90;
     master.clear();
     pros::delay(50);
 
@@ -319,9 +319,9 @@
       // . . .
       //dr4b control
       if (master.get_digital(DIGITAL_L1)) {
-        dr4b.move(80);
+        dr4b.move(127);
       } else if (master.get_digital(DIGITAL_L2)) {
-        dr4b.move(-80);
+        dr4b.move(-40);
       } else {
         dr4b.move(15);
       }
