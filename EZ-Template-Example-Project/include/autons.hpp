@@ -5,6 +5,7 @@ void one_auton();
 void two_auton();
 void three_auton();
 void four_auton();
+void skills_auton();
 void drive_example();
 void turn_example();
 void drive_and_turn();
