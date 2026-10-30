@@ -6,28 +6,28 @@
 /////
 
 // These are out of 127
-const int DRIVE_SPEED = 70;
-const int TURN_SPEED = 90;
-const int SWING_SPEED = 90;
+const int DRIVE_SPEED = 100;
+const int TURN_SPEED = 100;
+const int SWING_SPEED = 100;
 
 ///
 // Constants
 ///
 void default_constants() {  
   // P, I, D, and Start I
-  chassis.pid_drive_constants_set(40,0.2,0);         // Fwd/rev constants, used for odom and non odom motions
-  chassis.pid_heading_constants_set(15.0, 0.0, 22.0);        // Holds the robot straight while going forward without odom
-  chassis.pid_turn_constants_set(4.5, 0.1, 14, 15.0);     // Turn in place constants
+  chassis.pid_drive_constants_set(8.5, 0.6, 11);         // Fwd/rev constants, used for odom and non odom motions
+  chassis.pid_heading_constants_set(11.0, 0.0, 20.0);        // Holds the robot straight while going forward without odom
+  chassis.pid_turn_constants_set(5, 0.1, 14, 19.0);     // Turn in place constants
   chassis.pid_swing_constants_set(6.0, 0.0, 65.0);           // Swing constants
   chassis.pid_odom_angular_constants_set(6.5, 0.0, 52.5);    // Angular control for odom motions
   chassis.pid_odom_boomerang_constants_set(5.8, 0.0, 32.5);  // Angular control for boomerang motions
 
   // Exit conditions
-  chassis.pid_turn_exit_condition_set(90_ms, 3_deg, 250_ms, 7_deg, 500_ms, 500_ms);
-  chassis.pid_swing_exit_condition_set(90_ms, 3_deg, 250_ms, 7_deg, 500_ms, 500_ms);
-  chassis.pid_drive_exit_condition_set(90_ms, 1_in, 250_ms, 1_in, 500_ms, 500_ms);
-  chassis.pid_odom_turn_exit_condition_set(90_ms, 3_deg, 250_ms, 7_deg, 500_ms, 750_ms);
-  chassis.pid_odom_drive_exit_condition_set(90_ms, 1_in, 250_ms, 3_in, 500_ms, 750_ms);
+  chassis.pid_turn_exit_condition_set(50_ms, 3_deg, 150_ms, 7_deg, 300_ms, 500_ms);
+  chassis.pid_swing_exit_condition_set(50_ms, 3_deg, 150_ms, 7_deg, 300_ms, 500_ms);
+  chassis.pid_drive_exit_condition_set(50_ms, 1_in, 150_ms, 1_in, 300_ms, 500_ms);
+  chassis.pid_odom_turn_exit_condition_set(50_ms, 3_deg, 150_ms, 7_deg, 300_ms, 750_ms);
+  chassis.pid_odom_drive_exit_condition_set(50_ms, 1_in, 150_ms, 3_in, 300_ms, 750_ms);
   chassis.pid_turn_chain_constant_set(3_deg);
   chassis.pid_swing_chain_constant_set(5_deg);
   chassis.pid_drive_chain_constant_set(3_in);
@@ -71,16 +71,16 @@ void drive_example() {
 // Turn Example
 ///
 void turn_example() {
-  // The first parameter is the target in degrees
+  // The first parameter is the relative rotation in degrees
   // The second parameter is max speed the robot will drive at
 
-  chassis.pid_turn_set(90_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(90_deg, TURN_SPEED);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(45_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(45_deg, TURN_SPEED);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(0_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(0_deg, TURN_SPEED);
   chassis.pid_wait();
 }
 
@@ -91,13 +91,13 @@ void drive_and_turn() {
   chassis.pid_drive_set(24_in, DRIVE_SPEED, true);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(45_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(45_deg, TURN_SPEED);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(-45_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(-45_deg, TURN_SPEED);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(0_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(0_deg, TURN_SPEED);
   chassis.pid_wait();
 
   chassis.pid_drive_set(-24_in, DRIVE_SPEED, true);
@@ -116,13 +116,13 @@ void wait_until_change_speed() {
   chassis.pid_speed_max_set(DRIVE_SPEED);  // After driving 6 inches at 30 speed, the robot will go the remaining distance at DRIVE_SPEED
   chassis.pid_wait();
 
-  chassis.pid_turn_set(45_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(45_deg, TURN_SPEED);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(-45_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(-45_deg, TURN_SPEED);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(0_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(0_deg, TURN_SPEED);
   chassis.pid_wait();
 
   // When the robot gets to -6 inches slowly, the robot will travel the remaining distance at full speed
@@ -164,13 +164,13 @@ void motion_chaining() {
   chassis.pid_drive_set(24_in, DRIVE_SPEED, true);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(45_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(45_deg, TURN_SPEED);
   chassis.pid_wait_quick_chain();
 
-  chassis.pid_turn_set(-45_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(-45_deg, TURN_SPEED);
   chassis.pid_wait_quick_chain();
 
-  chassis.pid_turn_set(0_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(0_deg, TURN_SPEED);
   chassis.pid_wait();
 
   // Your final motion should still be a normal pid_wait
@@ -185,13 +185,13 @@ void combining_movements() {
   chassis.pid_drive_set(24_in, DRIVE_SPEED, true);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(45_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(45_deg, TURN_SPEED);
   chassis.pid_wait();
 
   chassis.pid_swing_set(ez::RIGHT_SWING, -45_deg, SWING_SPEED, 45);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(0_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(0_deg, TURN_SPEED);
   chassis.pid_wait();
 
   chassis.pid_drive_set(-24_in, DRIVE_SPEED, true);
@@ -232,7 +232,7 @@ void interfered_example() {
     return;
   }
 
-  chassis.pid_turn_set(90_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(90_deg, TURN_SPEED);
   chassis.pid_wait();
 }
 
@@ -340,7 +340,7 @@ void measure_offsets() {
     double target = i % 2 == 0 ? 90 : 270;  // Switch the turn target every run from 270 to 90
 
     // Turn to target at half power
-    chassis.pid_turn_set(target, 63, ez::raw);
+    chassis.pid_turn_relative_set(target, 63, ez::raw);
     chassis.pid_wait();
     pros::delay(250);
 
@@ -379,35 +379,51 @@ void measure_offsets() {
 
    void one_auton() {
   
+    
   doinker.set(false);
   
+  chassis.pid_drive_set(6_in, DRIVE_SPEED, true);
+  chassis.pid_wait();
+
   dr4b.move(127);
   pros::delay(1000);
 
-  dr4b.move(-127);
+  dr4b.move(-50);
   pros::delay(1000);
 
-  chassis.pid_drive_set(4_in, DRIVE_SPEED, true);
-  chassis.pid_wait();
-
-  chassis.pid_drive_set(-6_in, DRIVE_SPEED, true);
+  chassis.pid_drive_set(-10_in, DRIVE_SPEED, true);
   chassis.pid_wait();
   
+
+  chassis.pid_drive_set(8_in, DRIVE_SPEED, true);
+  chassis.pid_wait();
+
+
+  chassis.pid_drive_set(-10_in, DRIVE_SPEED, true);
+  chassis.pid_wait();
+  
+  
+  dr4b.move(50);
+  pros::delay(100);
+
 
   // Drive forward
   chassis.pid_drive_set(20_in, DRIVE_SPEED, true);
   chassis.pid_wait();
   pros::delay(500);
 
+  
   // Turn 90 degrees to the right
-  chassis.pid_turn_set(90_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(90_deg, TURN_SPEED);
   chassis.pid_wait();
 
+  
   dr4b.move(50);
-  pros::delay(1000);
+  pros::delay(500);
+
 
   // Drive forward a little more
-  chassis.pid_drive_set(16_in, DRIVE_SPEED, true);
+  chassis.pid_drive_set(20_in, DRIVE_SPEED, true);
   chassis.pid_wait();
   pros::delay(1000);
 
@@ -420,42 +436,59 @@ void measure_offsets() {
   pros::delay(1000);
   
 
-  chassis.pid_drive_set(-20_in, 20, true);
+  chassis.pid_drive_set(-20_in, DRIVE_SPEED, true);
   chassis.pid_wait();
 
 }
 
 
 void two_auton(){
+      
+      
   doinker.set(false);
   
+  chassis.pid_drive_set(6_in, DRIVE_SPEED, true);
+  chassis.pid_wait();
+
   dr4b.move(127);
   pros::delay(1000);
 
-  dr4b.move(-127);
+  dr4b.move(-50);
   pros::delay(1000);
 
-  chassis.pid_drive_set(4_in, DRIVE_SPEED, true);
+  chassis.pid_drive_set(-10_in, DRIVE_SPEED, true);
   chassis.pid_wait();
   
-  chassis.pid_drive_set(-6_in, DRIVE_SPEED, true);
+
+  chassis.pid_drive_set(8_in, DRIVE_SPEED, true);
+  chassis.pid_wait();
+
+
+  chassis.pid_drive_set(-10_in, DRIVE_SPEED, true);
   chassis.pid_wait();
   
+
+  dr4b.move(50);
+  pros::delay(100);
+
 
   // Drive forward
   chassis.pid_drive_set(20_in, DRIVE_SPEED, true);
   chassis.pid_wait();
   pros::delay(500);
 
+  
   // Turn 90 degrees to the right
-  chassis.pid_turn_set(-90_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(90_deg, TURN_SPEED);
   chassis.pid_wait();
 
+  
   dr4b.move(50);
-  pros::delay(1000);
+  pros::delay(500);
+
 
   // Drive forward a little more
-  chassis.pid_drive_set(16_in, DRIVE_SPEED, true);
+  chassis.pid_drive_set(20_in, DRIVE_SPEED, true);
   chassis.pid_wait();
   pros::delay(1000);
 
@@ -468,45 +501,56 @@ void two_auton(){
   pros::delay(1000);
   
 
-  chassis.pid_drive_set(-20_in, 20, true);
+  chassis.pid_drive_set(-20_in, DRIVE_SPEED, true);
   chassis.pid_wait();
-
 
 }
 
 
 void three_auton() {
+    
   doinker.set(false);
   
-  dr4b.move(127);
-  pros::delay(1000);
-
-  dr4b.move(-127);
-  pros::delay(1000);
-
-  chassis.pid_drive_set(3_in, DRIVE_SPEED, true);
+  chassis.pid_drive_set(6_in, DRIVE_SPEED, true);
   chassis.pid_wait();
 
-  chassis.pid_drive_set(-6_in, DRIVE_SPEED, true);
+  dr4b.move(127);
+  pros::delay(700);
+
+  dr4b.move(-50);
+  pros::delay(700);
+
+  chassis.pid_drive_set(-10_in, DRIVE_SPEED, true);
   chassis.pid_wait();
   
 
-  // Drive forward
-  chassis.pid_drive_set(22_in, DRIVE_SPEED, true);
+  chassis.pid_drive_set(8_in, DRIVE_SPEED, true);
   chassis.pid_wait();
-  pros::delay(500);
 
-  // Turn 90 degrees to the right
-  chassis.pid_turn_set(90_deg, TURN_SPEED);
+
+  chassis.pid_drive_set(-10_in, DRIVE_SPEED, true);
   chassis.pid_wait();
+  
 
   dr4b.move(50);
-  pros::delay(1000);
+
+
+  // Drive forward
+  chassis.pid_drive_set(20_in, DRIVE_SPEED, true);
+  chassis.pid_wait();
+  
+
+  
+  // Turn 90 degrees to the right
+  chassis.pid_turn_relative_set(90_deg, TURN_SPEED);
+  chassis.pid_wait();
+
+
 
   // Drive forward a little more
-  chassis.pid_drive_set(19_in, DRIVE_SPEED, true);
+  chassis.pid_drive_set(18_in, DRIVE_SPEED, true);
   chassis.pid_wait();
-  pros::delay(1000);
+  
 
   dr4b.move(-70);
   pros::delay(700);
@@ -514,26 +558,35 @@ void three_auton() {
   pros::delay(500);
 
   dr4b.move(30);
-  pros::delay(1000);
+  pros::delay(700);
   
-  chassis.pid_drive_set(-20_in, 20, true);
+
+  chassis.pid_drive_set(-21_in, DRIVE_SPEED, true);
+  chassis.pid_wait();
+
+  dr4b.move(-70);
+  pros::delay(700);
+  doinker.set(true);
+  pros::delay(500);
+  
+
+  chassis.pid_turn_relative_set(-40_deg, TURN_SPEED);
   chassis.pid_wait();
 
 
-  chassis.pid_turn_set(-45_deg, TURN_SPEED);
-  chassis.pid_wait();
-
-  chassis.pid_drive_set(30_in, 30, true);
+  chassis.pid_drive_set(28_in, DRIVE_SPEED, true);
   chassis.pid_wait();
 
   doinker.set(false);
   pros::delay(500);
   
-  chassis.pid_turn_set(135_deg, TURN_SPEED);
+  
+  dr4b.move(60);
+  pros::delay(700);
+
+  chassis.pid_turn_relative_set(105_deg, TURN_SPEED);
   chassis.pid_wait();
 
-  dr4b.move(60);
-  pros::delay(1000);
 
   chassis.pid_drive_set(20_in, DRIVE_SPEED, true);
   chassis.pid_wait();
@@ -545,26 +598,31 @@ void three_auton() {
   pros::delay(500);
 
   dr4b.move(30);
-  pros::delay(1000);
+  pros::delay(700);
 
-  chassis.pid_drive_set(-20_in, 20, true);
+  chassis.pid_drive_set(-20_in, DRIVE_SPEED, true);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(-45_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(-45_deg, TURN_SPEED);
   chassis.pid_wait();
 
-  chassis.pid_drive_set(30_in, 30, true);
+  chassis.pid_drive_set(30_in, DRIVE_SPEED, true);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(135_deg, TURN_SPEED);
+  doinker.set(false);
+
+  chassis.pid_turn_relative_set(135_deg, TURN_SPEED);
   chassis.pid_wait();
 
   dr4b.move(60);
-  pros::delay(1000);
+  pros::delay(700);
 
   chassis.pid_drive_set(20_in, DRIVE_SPEED, true);
   chassis.pid_wait();
 
+
+  dr4b.move(-30);
+  pros::delay(700);
   doinker.set(false);
   pros::delay(500);
 
@@ -596,12 +654,12 @@ void four_auton(){
   
 
   // Drive forward
-  chassis.pid_drive_set(22_in, DRIVE_SPEED, true);
+  chassis.pid_drive_set(20_in, DRIVE_SPEED, true);
   chassis.pid_wait();
   pros::delay(500);
 
   // Turn 90 degrees to the right
-  chassis.pid_turn_set(-90_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(-90_deg, TURN_SPEED);
   chassis.pid_wait();
 
   dr4b.move(50);
@@ -624,7 +682,7 @@ void four_auton(){
   chassis.pid_drive_set(-20_in, 20, true);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(45_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(45_deg, TURN_SPEED);
   chassis.pid_wait();
 
   chassis.pid_drive_set(30_in, 30, true);
@@ -633,7 +691,7 @@ void four_auton(){
   doinker.set(false);
   pros::delay(500);
   
-  chassis.pid_turn_set(-135_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(-135_deg, TURN_SPEED);
   chassis.pid_wait();
 
   dr4b.move(60);
@@ -654,13 +712,13 @@ void four_auton(){
   chassis.pid_drive_set(-20_in, 20, true);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(45_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(45_deg, TURN_SPEED);
   chassis.pid_wait();
 
   chassis.pid_drive_set(30_in, 30, true);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(-135_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(-135_deg, TURN_SPEED);
   chassis.pid_wait();
 
   dr4b.move(60);
@@ -703,7 +761,7 @@ void skills_auton(){
   pros::delay(500);
 
   // Turn 90 degrees to the right
-  chassis.pid_turn_set(90_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(90_deg, TURN_SPEED);
   chassis.pid_wait();
 
   dr4b.move(50);
@@ -726,7 +784,7 @@ void skills_auton(){
   chassis.pid_drive_set(-20_in, 20, true);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(-45_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(-45_deg, TURN_SPEED);
   chassis.pid_wait();
 
   chassis.pid_drive_set(30_in, 30, true);
@@ -735,7 +793,7 @@ void skills_auton(){
   doinker.set(false);
   pros::delay(500);
   
-  chassis.pid_turn_set(135_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(135_deg, TURN_SPEED);
   chassis.pid_wait();
 
   dr4b.move(60);
@@ -756,13 +814,13 @@ void skills_auton(){
   chassis.pid_drive_set(-20_in, 20, true);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(-45_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(-45_deg, TURN_SPEED);
   chassis.pid_wait();
 
   chassis.pid_drive_set(30_in, 30, true);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(135_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(135_deg, TURN_SPEED);
   chassis.pid_wait();
 
   dr4b.move(60);
@@ -780,7 +838,7 @@ void skills_auton(){
   chassis.pid_drive_set(-30_in, 20, true);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(-90_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(-90_deg, TURN_SPEED);
   chassis.pid_wait();
 
   chassis.pid_drive_set(20_in, DRIVE_SPEED, true);
@@ -792,7 +850,7 @@ void skills_auton(){
   chassis.pid_drive_set(-20_in, DRIVE_SPEED, true);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(90_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(90_deg, TURN_SPEED);
   chassis.pid_wait();
 
   dr4b.move(50);
@@ -810,7 +868,7 @@ void skills_auton(){
   chassis.pid_drive_set(-30_in, 20, true);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(-90_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(-90_deg, TURN_SPEED);
   chassis.pid_wait();
 
   chassis.pid_drive_set(20_in, DRIVE_SPEED, true);
@@ -822,7 +880,7 @@ void skills_auton(){
   chassis.pid_drive_set(-20_in, DRIVE_SPEED, true);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(90_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(90_deg, TURN_SPEED);
   chassis.pid_wait();
 
   dr4b.move(50);
@@ -840,7 +898,7 @@ void skills_auton(){
   chassis.pid_drive_set(-30_in, 20, true);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(-90_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(-90_deg, TURN_SPEED);
   chassis.pid_wait();
 
   chassis.pid_drive_set(20_in, DRIVE_SPEED, true);
@@ -852,7 +910,7 @@ void skills_auton(){
   chassis.pid_drive_set(-20_in, DRIVE_SPEED, true);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(90_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(90_deg, TURN_SPEED);
   chassis.pid_wait();
 
   dr4b.move(50);
@@ -870,7 +928,7 @@ void skills_auton(){
   chassis.pid_drive_set(-30_in, 20, true);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(-90_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(-90_deg, TURN_SPEED);
   chassis.pid_wait();
 
   chassis.pid_drive_set(20_in, DRIVE_SPEED, true);
@@ -882,7 +940,7 @@ void skills_auton(){
   chassis.pid_drive_set(-20_in, DRIVE_SPEED, true);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(90_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(90_deg, TURN_SPEED);
   chassis.pid_wait();
 
   dr4b.move(50);
@@ -900,7 +958,7 @@ void skills_auton(){
   chassis.pid_drive_set(-30_in, 20, true);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(-90_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(-90_deg, TURN_SPEED);
   chassis.pid_wait();
 
   chassis.pid_drive_set(20_in, DRIVE_SPEED, true);
@@ -912,7 +970,7 @@ void skills_auton(){
   chassis.pid_drive_set(-20_in, DRIVE_SPEED, true);
   chassis.pid_wait();
 
-  chassis.pid_turn_set(90_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(90_deg, TURN_SPEED);
   chassis.pid_wait();
 
   dr4b.move(50);
@@ -926,6 +984,8 @@ void skills_auton(){
 
   doinker.set(true);
   pros::delay(500);
+
+  chassis.pid_drive_set(-30_in, 20, true);
 
 
 }

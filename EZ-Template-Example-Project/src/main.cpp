@@ -13,7 +13,7 @@
 
       7,      // IMU Port
       3.25,  // Wheel Diameter (Remember, 4" wheels without screw holes are actually 4.125!)
-      450);   // Wheel RPM = cartridge * (motor gear / wheel gear)
+      360);   // Wheel RPM = cartridge * (motor gear / wheel gear)
 
   // Uncomment the trackers you're using here!
   // - `8` and `9` are smart ports (making these negative will reverse the sensor)
@@ -327,6 +327,7 @@
       }
 
       doinker.button_toggle(master.get_digital_new_press(DIGITAL_R1));
+      doinkers.button_toggle(master.get_digital_new_press(DIGITAL_R2));
 
       pros::delay(ez::util::DELAY_TIME);  // This is used for timer calculations!  Keep this ez::util::DELAY_TIME
     }

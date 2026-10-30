@@ -11,3 +11,4 @@ extern Drive chassis;
 // inline pros::adi::DigitalIn limit_switch('A');
 inline pros::MotorGroup dr4b({9, -10});
 inline ez::Piston doinker('A');
+inline ez::Piston doinkers('B');
