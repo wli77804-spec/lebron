@@ -6,9 +6,9 @@
 /////
 
 // These are out of 127
-const int DRIVE_SPEED = 100;
-const int TURN_SPEED = 100;
-const int SWING_SPEED = 100;
+const int DRIVE_SPEED = 127;
+const int TURN_SPEED = 127;
+const int SWING_SPEED = 127;
 
 ///
 // Constants
@@ -517,7 +517,7 @@ void three_auton() {
   dr4b.move(127);
   pros::delay(700);
 
-  dr4b.move(-50);
+  dr4b.move(-70);
   pros::delay(700);
 
   chassis.pid_drive_set(-10_in, DRIVE_SPEED, true);
@@ -530,16 +530,13 @@ void three_auton() {
 
   chassis.pid_drive_set(-10_in, DRIVE_SPEED, true);
   chassis.pid_wait();
-  
 
   dr4b.move(50);
-
+  pros::delay(100);
 
   // Drive forward
-  chassis.pid_drive_set(20_in, DRIVE_SPEED, true);
+  chassis.pid_drive_set(19_in, DRIVE_SPEED, true);
   chassis.pid_wait();
-  
-
   
   // Turn 90 degrees to the right
   chassis.pid_turn_relative_set(90_deg, TURN_SPEED);
@@ -548,43 +545,38 @@ void three_auton() {
 
 
   // Drive forward a little more
-  chassis.pid_drive_set(18_in, DRIVE_SPEED, true);
+  chassis.pid_drive_set(20_in, DRIVE_SPEED, true);
   chassis.pid_wait();
   
 
-  dr4b.move(-70);
-  pros::delay(700);
-  doinker.set(true);
+  dr4b.move(-127);
   pros::delay(500);
+  doinker.set(true);
+  pros::delay(300);
 
-  dr4b.move(30);
-  pros::delay(700);
-  
 
-  chassis.pid_drive_set(-21_in, DRIVE_SPEED, true);
+  chassis.pid_drive_set(-20_in, DRIVE_SPEED, true);
   chassis.pid_wait();
 
   dr4b.move(-70);
-  pros::delay(700);
+  pros::delay(300);
   doinker.set(true);
-  pros::delay(500);
-  
 
-  chassis.pid_turn_relative_set(-40_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(-43_deg, TURN_SPEED);
   chassis.pid_wait();
 
 
-  chassis.pid_drive_set(28_in, DRIVE_SPEED, true);
+  chassis.pid_drive_set(26_in, DRIVE_SPEED, true);
   chassis.pid_wait();
 
   doinker.set(false);
-  pros::delay(500);
+  pros::delay(300);
   
   
-  dr4b.move(60);
-  pros::delay(700);
+  dr4b.move(127);
+  pros::delay(200);
 
-  chassis.pid_turn_relative_set(105_deg, TURN_SPEED);
+  chassis.pid_turn_relative_set(110_deg, TURN_SPEED);
   chassis.pid_wait();
 
 
@@ -592,13 +584,10 @@ void three_auton() {
   chassis.pid_wait();
 
   dr4b.move(-70);
-  pros::delay(700);
-
-  doinker.set(true);
   pros::delay(500);
 
-  dr4b.move(30);
-  pros::delay(700);
+  doinker.set(true);
+  pros::delay(200);
 
   chassis.pid_drive_set(-20_in, DRIVE_SPEED, true);
   chassis.pid_wait();
