@@ -317,11 +317,12 @@
       // . . .
       // Put more user control code here!
       // . . .
+      
       //dr4b control
       if (master.get_digital(DIGITAL_L1)) {
         dr4b.move(127);
       } else if (master.get_digital(DIGITAL_L2)) {
-        dr4b.move(-40);
+        dr4b.move(-60);
       } else {
         dr4b.move(15);
       }
