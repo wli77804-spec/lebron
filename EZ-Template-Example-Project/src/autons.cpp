@@ -933,6 +933,26 @@ void skills_auton() {
   chassis.pid_wait();
   chassis.pid_drive_set(48_in * Rt2, DRIVE_SPEED, true);
   chassis.pid_wait();
+  doinker.set(false);
+
+  dr4b.move(20);
+  pros::delay(200);
+  chassis.pid_turn_relative_set(180_deg, TURN_SPEED);
+  chassis.pid_wait();
+
+  chassis.pid_drive_set(12_in, DRIVE_SPEED, true);
+  chassis.pid_wait();
+  chassis.pid_turn_relative_set(180_deg, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_drive_set(36_in, DRIVE_SPEED, true);
+  chassis.pid_wait();
+  chassis.pid_turn_relative_set(-36_deg, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_drive_set(48_in * Rt2, DRIVE_SPEED, true);
+  chassis.pid_wait();
+  dr4b.move(-10);
+  pros::delay(100);
+  doinker.set(true);
 
   default_constants();
 }
