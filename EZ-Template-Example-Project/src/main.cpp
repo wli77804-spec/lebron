@@ -31,13 +31,14 @@
    */
   int selected_auton = 0;
   bool auton_confirmed = true;
-    const int AUTON_COUNT = 4;
+    const int AUTON_COUNT = 5;
 
   const char *auton_names[AUTON_COUNT] = {
       "one_auton",
       "two_auton",
       "three_auton",
-      "four_auton"
+      "four_auton",
+      "Skills"
   };
 
   void update_auton_selection() {
@@ -148,6 +149,7 @@
    * from where it left off.
    */
   void autonomous() {
+    default_constants();
     chassis.pid_targets_reset();                // Resets PID targets to 0
     chassis.drive_imu_reset();                  // Reset gyro position to 0
     chassis.drive_sensor_reset();               // Reset drive sensors to 0
@@ -165,6 +167,9 @@
         break;
       case 3:
         four_auton();
+        break;
+      case 4:
+        skills_auton();
         break;
       default:
         one_auton();
