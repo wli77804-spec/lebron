@@ -100,7 +100,7 @@
     dr4b.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
 
     // Make sure the pneumatic piston starts closed before driver control
-    doinker.set(false);
+    doinker.set(true);
 
     // Initialize chassis and auton selector
     chassis.initialize();
