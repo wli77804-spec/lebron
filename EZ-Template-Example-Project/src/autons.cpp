@@ -960,9 +960,9 @@ void skills_auton() {
   dr4b.brake();
   doinker.set(false);
 
-  chassis.pid_turn_relative_set(-30_deg, TURN_SPEED);
-  chassis.pid_wait();
   chassis.pid_drive_set(-36_in, DRIVE_SPEED, true);
+  pros::delay(500);
+  chassis.pid_turn_relative_set(-30_deg, TURN_SPEED);
   chassis.pid_wait();
   dr4b.move(-100);
   pros::delay(100);
