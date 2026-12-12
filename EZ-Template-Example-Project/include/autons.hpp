@@ -1,6 +1,7 @@
 #pragma once
 
 void default_constants();
+void move_dr4b_rotations(double rotations, int velocity = 100);
 void one_auton();
 void two_auton();
 void three_auton();
